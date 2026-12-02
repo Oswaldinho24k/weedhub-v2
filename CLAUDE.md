@@ -1,7 +1,7 @@
 # WeedHub — CLAUDE.md
 
 > Single source of truth for AI assistants working on this project.
-> Updated: 23 November 2026 (Rótulo y Cartulina redesign, es/pt only, SEO/AEO pass). See docs/FEATURES.md, docs/QA-ROADMAP.md, docs/SEO-AUDIT.md.
+> Updated: 27 November 2026 (slimmed; long reference moved to docs/). Serving Spanish only. See "Reference docs" below.
 
 ## What is WeedHub?
 
@@ -24,7 +24,7 @@ Spanish-language cannabis encyclopedia and community platform at **weedhub.info*
 - **Design world:** "Rótulo y Cartulina" (Nov 2026 redesign) — hand-painted street signs + fluorescent market cards. Self-hosted fonts in `public/fonts/`: Bowlby One (rótulo lettering), Permanent Marker (cartulina names), Archivo variable (everything else, condensed via font-stretch). Tokens in `app/app.css`; light is default, `.dark` is the night wall. Direction contract: `.impeccable/surfaces/app-routes-index-tsx.md`.
 - **Icons:** Lucide React
 - **Deploy:** Docker (node:20-alpine, multi-stage build) + Vercel (weedhub-v2)
-- **i18n:** 3 locales — es (default), en, pt. Prefix routing (`/`, `/en/`, `/pt/`)
+- **i18n:** code supports es/en/pt with prefix routing, but only **es** is served today (see Launch scope)
 
 ## Project Structure
 
@@ -71,77 +71,6 @@ prompts/                        # Generated Midjourney prompts (gitignored)
 | LegalStatus | legal_statuses | country, status, details, updatedAt |
 | QuickRating | quick_ratings | userId, strainId, rating (1-5) |
 
-## Routes
-
-### Public content (3 locales: es/pt/en)
-- `/` — Landing page (hero, stats, featured strain, top strains, community voices, editorial teaser, newsletter section)
-- `/strains` — Strain directory (search, filter by type/effect/terpene)
-- `/strains/:slug` — Strain detail (ratings, reviews, terpene radar, similar strains, share)
-- `/magazine` — Article hub (filtered by category, RSS link)
-- `/magazine/:slug` — Article detail (full article, share button, newsletter, related strains)
-- `/guias` — Educational guides hub (10 guides)
-- `/guias/:slug` — Guide detail (share button, newsletter CTA)
-- `/glosario` — Cannabis glossary
-- `/glosario/:slug` — Glossary term detail
-- `/community` — Community link (redirects to `/comunidad`)
-- `/editorial` — Editorial link (maps to magazine)
-- `/terminos` — Terms of service
-- `/privacidad` — Privacy policy
-
-### Single-locale public
-- `/top-100` — Top 100 strains ranking
-- `/mapa-verde` — Legal status by country
-- `/mapa-verde/:country` — Country legal detail
-- `/para` — Browse by medical condition
-- `/para/:condition` — Condition strain list
-- `/recomendar` — AI strain recommender
-- `/magazine.rss` — RSS feed (20 latest articles)
-- `/marcas` — Brand directory
-- `/marcas/:slug` — Brand profile (payment section for owner)
-- `/marcas/registrar` — Create brand (requires auth)
-- `/marcas/:slug/editar` — Edit brand (owner or admin only)
-- `/marcas/:slug/reclamar` — Claim unclaimed brand
-- `/dispensarios` — Dispensary directory
-- `/dispensarios/:slug` — Dispensary profile
-- `/dispensarios/agregar` — Add dispensary
-- `/productos` — Products directory
-- `/productos/:slug` — Product detail
-- `/comunidad` — Community posts (6 categories, sort by votes or date)
-- `/comunidad/nuevo` — Create post (requires auth)
-- `/comunidad/:slug` — Post detail
-- `/planes` — Pricing page (brand/dispensary tiers)
-- `/ds` — Design system preview
-
-### Auth + profile
-- `/auth` — Login / Register
-- `/logout` — Destroy session
-- `/onboarding` — 5-step user profile setup (experience, goals, methods, effects, metadata + newsletter CTA)
-- `/profile` — Own profile
-- `/profile/:username` — Public profile (follow, saved strains grid if public)
-- `/profile/edit` — Edit profile (includes "Zona peligrosa" → delete account)
-- `/profile/saved` — Saved strains list
-- `/profile/delete` — Account deletion (confirm "ELIMINAR", anonymizes reviews)
-
-### Admin panel (`/admin/*`)
-`admin._index`, `admin.strains`, `admin.reviews`, `admin.submissions`, `admin.effects`, `admin.users`, `admin.product-categories`, `admin.brands`, `admin.products`, `admin.dispensaries`, `admin.legal-status`, `admin.glossary`, `admin.articles`, `admin.community`
-
-### API routes
-- `api/stripe/checkout` — Start Stripe Checkout session
-- `api/stripe/webhook` — Stripe webhook handler (checkout.completed, subscription.updated, subscription.deleted)
-- `api/stripe/portal` — Open Stripe Customer Portal
-- `api/users/:userId/follow` — Follow/unfollow toggle
-- `api/reviews/:reviewId/vote` — Helpful vote
-- `api/posts/:postId/vote` — Upvote post
-- `api/comments/:commentId/vote` — Upvote comment
-- `api/strains/:strainId/quick-rate` — Star rating without full review
-- `api/strains/:strainId/save` — Save/unsave strain
-- `api/theme` — Toggle dark/light theme
-- `api/newsletter` — Newsletter signup (Resend)
-- `api/locale` — Switch locale cookie
-- `api/strain-search` — Typeahead search (fuzzy Levenshtein ≤2)
-- `api/admin/ai` — AI moderation call
-- `sitemap.xml` — Dynamic sitemap (strains ×3 locales, glossary, guides, brands, dispensaries, magazine articles, community posts)
-
 ## Launch scope (23 Nov 2026, narrowed)
 
 - **Spanish only.** `SUPPORTED_LOCALES = ["es"]`; `/pt/*` and `/en/*` 301 to Spanish (`app/routes/en-redirect.tsx`). pt translations stay in the DB (`*Pt` fields) for a future relaunch.
@@ -155,7 +84,7 @@ prompts/                        # Generated Midjourney prompts (gitignored)
 ## Data caveats (Nov 2026)
 
 - Seed batch 2026-11-23 (`seed/seed-content.mjs`, removable with `--delete`): brands/products/dispensaries (fictional, unverified), magazine articles, forum threads, condition votes, quick ratings, saved strains, 14 users from BR/CO/AR/CL/UY. QA accounts via `seed/qa-accounts.mjs`.
-- Locales served: es + pt only. `/en/*` 301s to Spanish (`app/routes/en-redirect.tsx`); English strings remain in content files but are not served.
+- Locales served: es only (`SUPPORTED_LOCALES` in `app/lib/i18n.ts`). `/en/*` and `/pt/*` 301 to Spanish; en/pt strings remain in content files and the DB but are not served.
 - All 1,570 reviews and 201 users were seeded on 2026-04-20 (`seed/data/reviews.json`); they are not real community activity. Owner decided to keep them for now. Don't write copy that calls them "real" or cites "miles de reseñas".
 - Strain `effects` mix English and Spanish values; always go through `app/lib/effect-labels.ts` (`effectLabels`, `storedValuesFor`).
 - No strain has `descriptions.pt`/`.en`; strain pages use `app/lib/strain-summary.ts` (data-built summary + FAQ) so pt/en pages aren't empty duplicates.
@@ -210,210 +139,14 @@ npm run seed:csv          # Import from cannabis.csv
 ### Follow System
 Users can follow other users. `profile.$username.tsx` shows follower/following counts, follow button uses `useFetcher` for optimistic UI. `api/users/:userId/follow` toggles `following[]` array.
 
-## Current Status (July 2026)
+## Reference docs (read when relevant)
 
-### Done ✅
-
-**Core platform:**
-- Full strain encyclopedia (3,036 strains, search, filter, detail pages, AggregateRating schema)
-- Review system (6-category ratings, consumption context, effects tracking, helpful votes)
-- Auth (session-based, role system: user/admin/moderator)
-- User profiles with gamification (8+ badges, 5-level progression, points)
-- Dual identity (username + anonymousHandle, default-anonymous publishing)
-- Follow system (follow/unfollow, follower/following stats on profiles)
-- Saved strains (private or public grid on profile)
-- Onboarding flow (5 steps, captures experience/goals/methods/effects/metadata)
-- Admin panel (14 sections: strains, reviews, submissions, effects, users, brands, products, dispensaries, categories, legal-status, glossary, articles, community, dashboard)
-- Account deletion (`/profile/delete`) — anonymizes reviews, destroys session
-
-**B2B / Monetization:**
-- Brand directory + brand profiles (`/marcas`)
-- Self-serve brand creation (`/marcas/registrar`)
-- Brand profile editing (`/marcas/:slug/editar`, owner-gated)
-- Dispensary directory + profiles + adding
-- Stripe integration: checkout, webhook, Customer Portal
-- 30-day free trial on Presencia Verificada
-- Auto-verification on payment (webhook sets `isVerified: true`)
-- Pricing page (`/planes`) with all tiers
-- Subscription confirmation email
-
-**SEO:**
-- `buildMeta()` with hreflang (es, pt-BR, en, x-default) on all localized routes
-- Sitemap with hreflang variants: strains (3,036×2, es/pt), glossary, guides, brands, dispensaries, magazine articles, community posts
-- JSON-LD: WebSite, Organization (homepage), Product + AggregateRating (strains), Article + BreadcrumbList (magazine, guides), CollectionPage (magazine list), LocalBusiness (dispensaries)
-- Locale-aware meta descriptions on all routes
-- robots.txt: blocks `/api`, `/admin`, `/auth`, `/onboarding`, `/profile/edit`, `/logout`
-- Plausible Analytics script (needs plausible.io account for `weedhub.info`)
-
-**Content:**
-- Magazine (`/magazine`) — article hub with categories, RSS feed
-- Educational guides (`/guias`) — 10 guides in es/en/pt
-- Cannabis glossary (`/glosario`) with definitions
-- Mapa Verde (`/mapa-verde`) — legal status by country
-- Condiciones médicas (`/para`) — browse strains by health goal
-- AI strain recommender (`/recomendar`) — Claude-powered
-- Community forums (`/comunidad`) — posts, categories, voting, comments
-- Quick ratings (`/api/strains/:strainId/quick-rate`) — 1-5 stars without full review
-- Top 100 strains (`/top-100`) — ranked by community rating
-- Cannabis glossary (`/glosario`) — definitions, admin CRUD
-- Mapa Verde (`/mapa-verde`) — legal status tracker by country, admin CRUD
-- Condiciones médicas (`/para`) — browse strains by health goal, `helpsWithConditions` index
-
-**UX / Conversion:**
-- Newsletter section on homepage (above CTA)
-- Newsletter CTA in onboarding step 5 (peak engagement)
-- Share button (`ShareButton` component) on magazine articles and guide pages
-- `OnboardingNewsletter` component — inline Resend form in step 5
-- Error boundaries on key detail routes
-
-**Email:**
-- Welcome email on registration (`sendWelcomeEmail`) — sender: `contacto@weedhub.info`
-- Subscription confirmation email (`sendSubscriptionConfirmationEmail`)
-- New comment notification (`sendNewCommentEmail`) — fires when someone comments on your post
-- New follower notification (`sendNewFollowerEmail`) — fires when someone follows you
-
-**Analytics:**
-- Vercel Analytics (`@vercel/analytics`) — page views, top pages, Core Web Vitals in Vercel dashboard
-
-**Images:**
-- AI image generation pipeline — fal.ai + Flux Schnell, per-strain + bulk Top 100
-
-**UI / Design System:**
-- Full DS Button refactor — zero legacy `btn btn-*` classes across all 40+ route files
-
-### Pending 🔧
-- **Stripe live mode:** Sandbox configured and tested; needs live price IDs + live secret key for production
-- **RESEND_API_KEY:** Domain verified (`contacto@weedhub.info`), needs API key added to Vercel env
-- **IMAGE_GEN_API_KEY:** fal.ai key needed to activate AI image generation
-- **Google Search Console:** Submit sitemap, verify hreflang indexing
-- **Rate limiting:** `/auth`, `/api/newsletter`, `/recomendar` have no throttling — Vercel Firewall rules (no code needed)
-- **Sentry / error logging:** No production error tracking
-- **Terpene name index:** Missing `{ "terpenes.name": 1 }` on Strain model — terpene filter does full scan
-
-### Not Yet Built ❌
-- **Conversational AI agent** — `/chat` or upgraded `/recomendar` with Vercel AI SDK + tool use (next priority)
-- **Review forms for brands/dispensaries/products** — models exist, no submission UI
-- **Reply notifications** — `CommentModel` has no `parentId` yet; add when threaded comments ship
-- **Community full UX** — no rich text editor, no notification center
-- **Brand analytics dashboard** — brands can't see their own traffic/review data
-- **AI content tools (admin)** — strain description enrichment, article assistant, admin chat
-- **Natural language search** — Claude-powered intent parsing over strain DB
-- **Legal review** — privacy policy and terms for Mexican cannabis regulations
-
-## AI-Native Vision
-
-WeedHub is being built as an AI-native platform. AI is not a feature add-on — it's a first-class layer across both the public app and the admin. Every content, discovery, and operational workflow should have an AI path.
-
-### Architecture
-
-```
-Vercel AI SDK (streaming, tool use, provider-agnostic)
-    ↓
-Claude (Anthropic) — reasoning, chat, content         fal.ai — image generation
-    ↓                                                       ↓
-Tool calls → MongoDB (real strain/user data)        Cloudinary (store + CDN)
-```
-
-- **Vercel AI SDK** is the primary layer for all conversational/streaming AI in the app
-- **Claude Haiku** for fast, cheap tasks (moderation, search, quick suggestions)
-- **Claude Sonnet** for quality tasks (full conversations, content generation)
-- **fal.ai + Flux Schnell** for image generation (~$0.003/image)
-- All agents have tool access to real WeedHub data (strains, effects, glossary) — not generic cannabis knowledge
-- Provider-agnostic: swap models via env var without code changes
-
-### AI Features — Current ✅
-
-| Feature | Route / File | Model | Notes |
-|---------|-------------|-------|-------|
-| Strain submission moderation | `api/admin/ai` + `app/lib/moderation.server.ts` | Claude Haiku | Optional — skips if no API key |
-| AI strain recommender (wizard) | `/recomendar` | Claude Haiku | 4-step structured wizard |
-| AI image generation (per-strain) | `api/admin/generate-strain-image` + edit dialog | fal.ai Flux Schnell | Admin only, preview in dialog |
-| AI image generation (bulk) | `/admin/generate-images` | fal.ai Flux Schnell | Top 100 queue, 5 parallel |
-
-### AI Features — Planned 🔧
-
-#### Web (user-facing)
-
-**1. Conversational strain agent** — priority next feature
-- Route: upgrade `/recomendar` or new `/chat`
-- Stack: Vercel AI SDK + Claude Sonnet, streaming
-- Tools the agent can call:
-  - `searchStrains(filters)` — queries MongoDB, returns matching strains
-  - `getStrainDetail(slug)` — full strain profile
-  - `getEffectInfo(effectKey)` — effect description + common strains
-  - `searchGlossary(term)` — definition lookup
-- Context injected per request: user's experience level, preferred effects, consumption method (from `cannabisProfile`)
-- Spanish, LATAM-aware system prompt
-- No login required for basic queries; logged-in users get personalized context
-
-**2. Natural language search**
-- "algo relajante para el dolor de cabeza sin quedarse dormido" → strain results
-- Replaces/augments the current fuzzy Levenshtein search at `api/strain-search`
-- Claude parses intent → structured filters → MongoDB query
-
-**3. Personalized homepage recommendations**
-- For logged-in users: "Para ti" section on `/` based on saved strains + review history + onboarding profile
-- Claude Haiku generates the filter set; MongoDB executes it
-
-#### Admin (operational)
-
-**4. Strain description enrichment**
-- In edit dialog: "Mejorar descripción" button → Claude rewrites/translates descriptions (ES/EN/PT)
-- Also: auto-suggest terpenes/effects/flavors from the description text
-
-**5. Magazine article assistant**
-- In article editor: AI drafts article body from a title + outline
-- Auto-suggests SEO meta description, tags, related strains
-
-**6. Admin chat (natural language queries)**
-- "¿Cuántas reseñas se publicaron esta semana?" → Claude queries the DB via tools and answers
-- Replaces hand-written MongoDB queries for non-technical admin tasks
-
-### AI Conventions
-
-- All AI server code lives in `app/lib/` with `.server.ts` suffix
-- `app/lib/moderation.server.ts` — submission moderation
-- `app/lib/image-gen.server.ts` — image generation (provider-agnostic wrapper)
-- `app/lib/strain-image-prompt.server.ts` — prompt builder (color/structure logic)
-- Future: `app/lib/ai-agent.server.ts` — conversational agent tools
-- All AI calls are fire-and-forget where possible; never block user actions waiting for AI
-- Always degrade gracefully: if API key missing → log + return null, never throw to user
-
-## Environment Variables
-
-```
-# Database + sessions
-MONGODB_URI=            # MongoDB connection string
-SESSION_SECRET=         # Session encryption (min 32 chars)
-
-# Cloudinary (strain image upload + CDN)
-CLOUDINARY_CLOUD_NAME=
-CLOUDINARY_API_KEY=
-CLOUDINARY_API_SECRET=
-
-# Email (Resend) — sender: contacto@weedhub.info (domain verified ✅)
-RESEND_API_KEY=
-RESEND_AUDIENCE_ID=
-
-# AI — Anthropic (moderation + conversational agent)
-ANTHROPIC_API_KEY=
-
-# AI — Image generation
-IMAGE_GEN_API_KEY=      # fal.ai key (https://fal.ai/dashboard/keys)
-IMAGE_GEN_PROVIDER=fal  # fal | replicate | openai
-
-# Google OAuth
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# Stripe (B2B self-serve)
-STRIPE_SECRET_KEY=                   # sk_test_... or sk_live_...
-STRIPE_WEBHOOK_SECRET=               # whsec_... (stripe listen --forward-to localhost:5173/api/stripe/webhook)
-STRIPE_PRICE_PRESENCIA_BRAND=        # $49/mes — Presencia Verificada (marcas)
-STRIPE_PRICE_DESTACADO_BRAND=        # $149/mes — Destacado (marcas)
-STRIPE_PRICE_PRESENCIA_DISPENSARIO=  # $39/mes — Presencia Verificada (dispensarios)
-STRIPE_PRICE_DESTACADO_DISPENSARIO=  # $99/mes — Destacado (dispensarios)
-```
+- `docs/ROUTES.md` — full route map (public, auth, admin, API). Read when adding/changing routes or the sitemap.
+- `docs/ENV.md` — environment variables. Read when touching config, integrations or deploy.
+- `docs/AI-VISION.md` — AI architecture, current + planned AI features, AI conventions. Read when building AI features.
+- `docs/STATUS.md` — historical done/pending/not-built list (July 2026). Read when planning work.
+- `docs/ADMIN-ACTIONS.md`, `docs/FEATURES.md`, `docs/QA-ROADMAP.md`, `docs/SEO-AUDIT.md`, `docs/adr/`.
+- AI server code: `app/lib/*.server.ts`; never throw to the user if an API key is missing (log + return null).
 
 ## Common Commands
 
